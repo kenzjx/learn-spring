@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STOMP WebSocket Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      max-width: 640px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #1a1b26;
+      color: #c0caf5;
+      min-height: 100vh;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #7aa2f7;
+      margin-bottom: 8px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+    }
+    .status.disconnected { background: #f7768e33; color: #f7768e; }
+    .status.connected { background: #9ece6a33; color: #9ece6a; }
+    .status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.connected .dot { animation: pulse 1.5s ease infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+    .panel {
+      background: #24283b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #a9b1d6;
+      margin: 0 0 12px 0;
+    }
+    label { display: block; font-size: 0.8rem; color: #9aa5ce; margin-bottom: 4px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #414868;
+      border-radius: 8px;
+      background: #1a1b26;
+      color: #c0caf5;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    input[type="text"]::placeholder { color: #565f89; }
+    input:focus { outline: none; border-color: #7aa2f7; }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-connect { background: #9ece6a; color: #1a1b26; }
+    .btn-disconnect { background: #f7768e; color: #1a1b26; }
+    .btn-send { background: #7aa2f7; color: #1a1b26; }
+    .btn-rest { background: #bb9af7; color: #1a1b26; }
+    #log {
+      height: 220px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      padding: 12px;
+      background: #16161e;
+      border-radius: 8px;
+      border: 1px solid #414868;
+    }
+    #log:empty::before { content: 'Tin nhắn nhận được sẽ hiển thị ở đây...'; color: #565f89; }
+    .log-entry {
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .log-entry time { color: #565f89; margin-right: 8px; }
+    .log-entry .body { color: #9ece6a; }
+  </style>
+</head>
+<body>
+  <h1>STOMP WebSocket Demo</h1>
+  <p class="status disconnected" id="status"><span class="dot"></span> Chưa kết nối</p>
+
+  <div class="panel">
+    <h2>Kết nối</h2>
+    <button type="button" class="btn btn-connect" id="btnConnect">Kết nối</button>
+    <button type="button" class="btn btn-disconnect" id="btnDisconnect" disabled>Ngắt kết nối</button>
+  </div>
+
+  <div class="panel">
+    <h2>Gửi tin (STOMP)</h2>
+    <label for="message">Nội dung gửi tới /app/notify → broadcast /topic/notifications</label>
+    <input type="text" id="message" placeholder="Nhập tin nhắn..." />
+    <button type="button" class="btn btn-send" id="btnSend" disabled>Gửi qua STOMP</button>
+  </div>
+
+  <div class="panel">
+    <h2>Broadcast từ server (REST)</h2>
+    <p style="font-size: 0.85rem; color: #9aa5ce; margin: 0 0 10px 0;">Gửi POST /api/notify — mọi client đang subscribe sẽ nhận.</p>
+    <button type="button" class="btn btn-rest" id="btnRest">Gửi mẫu qua REST</button>
+  </div>
+
+  <div class="panel">
+    <h2>Tin nhắn nhận được (subscribe /topic/notifications)</h2>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+      const btnConnect = document.getElementById('btnConnect');
+      const btnDisconnect = document.getElementById('btnDisconnect');
+      const btnSend = document.getElementById('btnSend');
+      const btnRest = document.getElementById('btnRest');
+      const messageInput = document.getElementById('message');
+
+      let stompClient = null;
+
+      function setConnected(connected) {
+        statusEl.textContent = connected ? 'Đã kết nối' : 'Chưa kết nối';
+        statusEl.className = 'status ' + (connected ? 'connected' : 'disconnected');
+        btnConnect.disabled = connected;
+        btnDisconnect.disabled = !connected;
+        btnSend.disabled = !connected;
+      }
+
+      function appendLog(body) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        const time = new Date().toLocaleTimeString('vi-VN');
+        entry.innerHTML = '<time>' + time + '</time><span class="body">' + escapeHtml(body) + '</span>';
+        logEl.appendChild(entry);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function escapeHtml(s) {
+        const div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      function connect() {
+        const socket = new SockJS(window.location.origin + '/ws');
+        stompClient = new StompJs.Client({
+          webSocketFactory: function () { return socket; }
+        });
+        stompClient.onConnect = function () {
+          setConnected(true);
+          stompClient.subscribe('/topic/notifications', function (msg) {
+            appendLog(msg.body);
+          });
+          appendLog('[Hệ thống] Đã subscribe /topic/notifications');
+        };
+        stompClient.onStompError = function (frame) {
+          appendLog('[Lỗi STOMP] ' + (frame.headers['message'] || frame.toString()));
+        };
+        stompClient.onWebSocketClose = function () {
+          setConnected(false);
+        };
+        stompClient.activate();
+      }
+
+      function disconnect() {
+        if (stompClient) {
+          stompClient.deactivate();
+          stompClient = null;
+        }
+        setConnected(false);
+      }
+
+      function sendMessage() {
+        const text = (messageInput.value || '').trim() || 'Hello from browser';
+        if (!stompClient || !stompClient.connected) return;
+        stompClient.publish({ destination: '/app/notify', body: text });
+        messageInput.value = '';
+      }
+
+      function sendViaRest() {
+        fetch('/api/notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: 'Broadcast từ REST lúc ' + new Date().toLocaleTimeString('vi-VN')
+        })
+          .then(function (r) { return r.text(); })
+          .then(function (t) { appendLog('[REST] ' + t); })
+          .catch(function (e) { appendLog('[Lỗi REST] ' + e.message); });
+      }
+
+      btnConnect.addEventListener('click', connect);
+      btnDisconnect.addEventListener('click', disconnect);
+      btnSend.addEventListener('click', sendMessage);
+      messageInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendMessage(); });
+      btnRest.addEventListener('click', sendViaRest);
+    })();
+  </script>
+</body>
+</html>
