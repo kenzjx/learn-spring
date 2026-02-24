@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
  * Quartz job OutboxPublisherJob sẽ đọc và publish lên Kafka topic "outbox-events".
  */
 @RestController
-@RequestMapping("/api/outbox")
+@RequestMapping("/api/v1/outbox")
 public class OutboxController {
 
     private final OutboxService outboxService;

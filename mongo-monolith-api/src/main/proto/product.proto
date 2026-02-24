@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package com.example.monolith.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.example.monolith.grpc";
+
+// Product service – dùng từ monolith (server) và demo (client)
+service ProductService {
+  rpc GetProduct (GetProductRequest) returns (ProductResponse);
+  rpc ListProducts (ListProductsRequest) returns (ListProductsResponse);
+  rpc CreateProduct (CreateProductRequest) returns (ProductResponse);
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+message ListProductsRequest {
+  int32 page = 1;
+  int32 size = 2;
+}
+
+message CreateProductRequest {
+  string name = 1;
+  string price = 2;
+}
+
+message ProductResponse {
+  string id = 1;
+  string name = 2;
+  string price = 3;
+}
+
+message ListProductsResponse {
+  repeated ProductResponse products = 1;
+  int32 total = 2;
+}

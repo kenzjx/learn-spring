@@ -19,7 +19,7 @@ import java.util.Map;
  * POST tạo Employee trong Oracle (JPA) và ghi audit log tương ứng vào MongoDB.
  */
 @RestController
-@RequestMapping("/api/demo")
+@RequestMapping("/api/v1/demo")
 public class DualWriteController {
 
     private final EmployeeUseCase employeeUseCase;

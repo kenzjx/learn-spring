@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * API demo phân quyền – xem user hiện tại và danh sách quyền (authorities).
  */
 @RestController
-@RequestMapping("/api/authorization")
+@RequestMapping("/api/v1/authorization")
 public class AuthorizationController {
 
     @GetMapping("/me")

@@ -16,7 +16,7 @@ import java.util.Map;
  * API đọc/ghi audit log từ MongoDB (NoSQL). Oracle dùng cho Employee/Department.
  */
 @RestController
-@RequestMapping("/api/audit-logs")
+@RequestMapping("/api/v1/audit-logs")
 public class AuditLogController {
 
     private final AuditLogService auditLogService;

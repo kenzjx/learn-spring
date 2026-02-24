@@ -4,7 +4,7 @@ import com.example.demo.infrastructure.websocket.NotifyHub;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/notify")
+@RequestMapping("/api/v1/notify")
 public class NotifyController {
 
     private final NotifyHub notifyHub;

@@ -1,0 +1,13 @@
+server:
+  port: 8082
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/monolith
+      auto-index-creation: true
+
+# gRPC server – port mặc định 9090, đổi sang 9081 để tránh trùng
+grpc:
+  server:
+    port: 9081
