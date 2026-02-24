@@ -17,11 +17,27 @@ spring:
         physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     show-sql: true
 
+# Spring Batch: tạo bảng metadata (BATCH_*) khi chạy; không auto-run mọi job
+spring.batch:
+  jdbc:
+    initialize-schema: always
+  job:
+    enabled: false
+
 # Flyway: bật rõ ràng, chỉ đường dẫn migration (chạy cả khi debug)
 spring.flyway:
   enabled: true
   locations: classpath:db/migration
   baseline-on-migrate: true
+
+# Quartz – lập lịch (mặc định in-memory job store)
+spring.quartz:
+  job-store-type: memory
+  properties:
+    org.quartz.threadPool:
+      threadCount: 4
+      threadNamePrefix: quartz-worker-
+  overwrite-existing-jobs: true
 
 # Swagger / OpenAPI
 springdoc:
