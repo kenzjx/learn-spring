@@ -2,7 +2,7 @@ package com.example.demo.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * Entity Outbox pattern – event ghi vào DB trong cùng transaction với nghiệp vụ,
@@ -31,13 +31,13 @@ public class OutboxEventEntity {
     private String payload;
 
     @Column(name = "CREATED_AT", nullable = false)
-    private Instant createdAt = Instant.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(name = "STATUS", nullable = false, length = 20)
     private String status = "PENDING";
 
     @Column(name = "PUBLISHED_AT")
-    private Instant publishedAt;
+    private LocalDateTime publishedAt;
 
     public Long getId() {
         return id;
@@ -79,11 +79,11 @@ public class OutboxEventEntity {
         this.payload = payload;
     }
 
-    public Instant getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
@@ -95,11 +95,11 @@ public class OutboxEventEntity {
         this.status = status;
     }
 
-    public Instant getPublishedAt() {
+    public LocalDateTime getPublishedAt() {
         return publishedAt;
     }
 
-    public void setPublishedAt(Instant publishedAt) {
+    public void setPublishedAt(LocalDateTime publishedAt) {
         this.publishedAt = publishedAt;
     }
 }

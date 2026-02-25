@@ -2,7 +2,7 @@ package com.example.demo.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "EMPLOYEE")
@@ -20,7 +20,7 @@ public class EmployeeEntity {
     private String email;
 
     @Column(name = "CREATED_AT", nullable = false)
-    private Instant createdAt = Instant.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public EmployeeEntity() {
     }
@@ -49,11 +49,11 @@ public class EmployeeEntity {
         this.email = email;
     }
 
-    public Instant getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 }

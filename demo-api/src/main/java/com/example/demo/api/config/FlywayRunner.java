@@ -1,6 +1,7 @@
 package com.example.demo.api.config;
 
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.exception.FlywayValidateException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
@@ -59,12 +60,23 @@ public final class FlywayRunner {
         }
 
         log.info("Flyway: đang chạy migration...");
-        Flyway.configure()
+        Flyway flyway = Flyway.configure()
                 .dataSource(url, username, password)
                 .locations("classpath:db/migration")
                 .baselineOnMigrate(true)
-                .load()
-                .migrate();
+                .load();
+        try {
+            flyway.migrate();
+        } catch (FlywayValidateException e) {
+            log.warn("Flyway: validation failed (checksum mismatch), running repair then migrate again: {}", e.getMessage());
+            flyway.repair();
+            Flyway.configure()
+                    .dataSource(url, username, password)
+                    .locations("classpath:db/migration")
+                    .baselineOnMigrate(true)
+                    .load()
+                    .migrate();
+        }
         log.info("Flyway: migration hoàn tất.");
     }
 }

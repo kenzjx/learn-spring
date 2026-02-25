@@ -1,9 +1,11 @@
 package com.example.demo.infrastructure.monolith;
 
-import com.example.monolith.grpc.*;
-import io.grpc.StatusRuntimeException;
+import com.example.monolith.grpc.ListProductsRequest;
+import com.example.monolith.grpc.ListProductsResponse;
+import com.example.monolith.grpc.ProductResponse;
+import com.example.monolith.grpc.ProductServiceGrpc;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import io.github.resilience4j.ratelimit.annotation.RateLimiter;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -15,6 +17,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import lombok.Getter;
 
 import java.util.List;
 import java.util.Map;
@@ -44,7 +48,7 @@ public class MonolithCallerService {
     }
 
     /**
-     * Gọi monolith qua REST. Có retry (3 lần), circuit breaker, rate limit (20/giây).
+     * Gọi monolith qua REST. Có retry (3 lần), circuit breaker, rate limit (20 mỗi giây).
      */
     @CircuitBreaker(name = "monolith", fallbackMethod = "callRestFallback")
     @Retry(name = "monolith")
@@ -107,6 +111,7 @@ public class MonolithCallerService {
         return GrpcResult.fail("FALLBACK", t != null ? t.getMessage() : "circuit open or rate limited");
     }
 
+    @Getter
     public static class RestResult {
         private final boolean success;
         private final int statusCode;
@@ -127,13 +132,9 @@ public class MonolithCallerService {
             this.data = data;
             this.error = error;
         }
-
-        public boolean isSuccess() { return success; }
-        public int getStatusCode() { return statusCode; }
-        public Object getData() { return data; }
-        public String getError() { return error; }
     }
 
+    @Getter
     public static class GrpcResult {
         private final boolean success;
         private final Object data;
@@ -156,11 +157,5 @@ public class MonolithCallerService {
             this.code = code;
             this.error = error;
         }
-
-        public boolean isSuccess() { return success; }
-        public Object getData() { return data; }
-        public int getTotal() { return total; }
-        public String getCode() { return code; }
-        public String getError() { return error; }
     }
 }

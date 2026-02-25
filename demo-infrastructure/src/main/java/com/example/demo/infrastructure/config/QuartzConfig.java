@@ -9,8 +9,10 @@ import org.quartz.JobDetail;
 import org.quartz.SimpleScheduleBuilder;
 import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.core.KafkaTemplate;
 
 @Configuration
 public class QuartzConfig {
@@ -54,6 +56,7 @@ public class QuartzConfig {
     }
 
     @Bean
+    @ConditionalOnBean(KafkaTemplate.class)
     public JobDetail outboxPublisherJobDetail() {
         return JobBuilder.newJob(OutboxPublisherJob.class)
                 .withIdentity("outboxPublisherJob", "demo")
@@ -63,6 +66,7 @@ public class QuartzConfig {
     }
 
     @Bean
+    @ConditionalOnBean(KafkaTemplate.class)
     public Trigger outboxPublisherJobTrigger(JobDetail outboxPublisherJobDetail) {
         return TriggerBuilder.newTrigger()
                 .forJob(outboxPublisherJobDetail)

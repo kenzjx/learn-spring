@@ -2,8 +2,8 @@
 services:
   kafka:
     image: apache/kafka:3.8.1
-    hostname: kafka
     container_name: kafka
+    hostname: kafka
     ports:
       - "9092:9092"
       - "9093:9093"
@@ -11,13 +11,20 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+        # KRaft specifics
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+    volumes:
+      - kafka_data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
-      interval: 5s
+      interval: 10s
       timeout: 10s
       retries: 5
-      start_period: 30s
+      start_period: 45s
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -84,3 +91,6 @@ services:
       - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
     depends_on:
       - prometheus
+
+volumes:
+  kafka_data:

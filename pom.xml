@@ -17,9 +17,9 @@
     <modules>
         <module>demo-domain</module>
         <module>demo-application</module>
+        <module>mongo-monolith-api</module>
         <module>demo-infrastructure</module>
         <module>demo-api</module>
-        <module>mongo-monolith-api</module>
         <module>mongo-monolith</module>
     </modules>
     <properties>

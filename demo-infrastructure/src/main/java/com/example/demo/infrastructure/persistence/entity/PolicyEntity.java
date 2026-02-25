@@ -14,7 +14,7 @@ public class PolicyEntity {
     @Column(name = "CODE", nullable = false, unique = true, length = 100)
     private String code;
 
-    @Column(name = "RESOURCE", length = 100)
+    @Column(name = "POLICY_RESOURCE", length = 100)
     private String resource;
 
     @Column(name = "ACTION", length = 50)

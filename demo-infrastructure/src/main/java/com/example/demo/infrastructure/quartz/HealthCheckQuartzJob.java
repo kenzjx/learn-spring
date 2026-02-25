@@ -1,5 +1,6 @@
 package com.example.demo.infrastructure.quartz;
 
+import org.springframework.lang.Nullable;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
@@ -13,7 +14,8 @@ public class HealthCheckQuartzJob implements Job {
     private static final Logger log = LoggerFactory.getLogger(HealthCheckQuartzJob.class);
 
     @Override
-    public void execute(JobExecutionContext context) throws JobExecutionException {
+    public void execute(@Nullable JobExecutionContext context) throws JobExecutionException {
+        if (context == null) return;
         log.debug("[Quartz] HealthCheckQuartzJob – {}", context.getFireTime());
     }
 }

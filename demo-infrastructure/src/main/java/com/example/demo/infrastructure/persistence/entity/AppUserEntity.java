@@ -1,8 +1,9 @@
 package com.example.demo.infrastructure.persistence.entity;
 
+import com.example.demo.infrastructure.persistence.converter.BooleanToNumberConverter;
 import jakarta.persistence.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -24,11 +25,12 @@ public class AppUserEntity {
     @Column(name = "EMAIL", length = 200)
     private String email;
 
+    @Convert(converter = BooleanToNumberConverter.class)
     @Column(name = "ENABLED", nullable = false)
     private boolean enabled = true;
 
     @Column(name = "CREATED_AT", nullable = false)
-    private Instant createdAt = Instant.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -78,11 +80,11 @@ public class AppUserEntity {
         this.enabled = enabled;
     }
 
-    public Instant getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 

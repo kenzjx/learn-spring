@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * Demo: từ dự án demo gọi sang mongo-monolith – 1 API qua REST, 1 API qua gRPC.
- * Cần chạy mongo-monolith (port 8082, gRPC 9081) và MongoDB.
+ * Run mongo-monolith (port 8082, gRPC 9081) and MongoDB.
  */
 @RestController
 @RequestMapping("/api/v1/demo")

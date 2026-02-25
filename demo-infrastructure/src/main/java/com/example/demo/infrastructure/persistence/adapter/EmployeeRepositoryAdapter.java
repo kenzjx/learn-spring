@@ -10,6 +10,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
@@ -69,7 +71,9 @@ public class EmployeeRepositoryAdapter implements EmployeeRepositoryPort {
     private Employee toDomain(EmployeeEntity e) {
         Employee d = new Employee(e.getName(), e.getEmail());
         d.setId(e.getId());
-        d.setCreatedAt(e.getCreatedAt());
+        d.setCreatedAt(e.getCreatedAt() != null
+                ? e.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant()
+                : null);
         return d;
     }
 
@@ -78,7 +82,8 @@ public class EmployeeRepositoryAdapter implements EmployeeRepositoryPort {
         e.setId(d.getId());
         e.setName(d.getName());
         e.setEmail(d.getEmail());
-        e.setCreatedAt(d.getCreatedAt() != null ? d.getCreatedAt() : java.time.Instant.now());
+        Instant instant = d.getCreatedAt() != null ? d.getCreatedAt() : Instant.now();
+        e.setCreatedAt(instant.atZone(ZoneId.systemDefault()).toLocalDateTime());
         return e;
     }
 }

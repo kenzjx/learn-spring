@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Demo Redis – GET/POST key-value (dự án demo dùng Redis).
- * Cần chạy Redis: docker compose up -d (redis).
+ * Run Redis: docker compose up -d (redis).
  */
 @RestController
 @RequestMapping("/api/v1/demo/redis")
@@ -25,10 +25,9 @@ public class RedisDemoController {
 
     @GetMapping("/{key}")
     @Operation(summary = "Lấy giá trị theo key")
-    public ResponseEntity<Map<String, Object>> get(@PathVariable String key) {
-        return redisDemoService.get(key)
-                .map(value -> ResponseEntity.ok(Map.of("key", key, "value", value)))
-                .orElse(ResponseEntity.ok(Map.of("key", key, "value", (Object) null)));
+    public ResponseEntity<Map<String, String>> get(@PathVariable String key) {
+        String value = redisDemoService.get(key).orElse("");
+        return ResponseEntity.ok(Map.of("key", key, "value", value));
     }
 
     @PostMapping
